@@ -1,0 +1,24 @@
+servers:
+  tickets:
+    command: python
+    args: [examples/ticket_server.py]
+
+agents:
+  # May do everything, but deleting needs a second pair of eyes.
+  manager:
+    allow: ["tickets.*"]
+    approve: ["tickets.delete_ticket"]
+
+  # Reads and comments. Never changes the state of a ticket.
+  triage:
+    allow: ["tickets.list_*", "tickets.get_ticket", "tickets.add_comment"]
+
+  # Closes tickets, one approval per ticket.
+  fixer:
+    allow: ["tickets.list_*", "tickets.get_ticket"]
+    approve: ["tickets.close_ticket"]
+    deny: ["tickets.delete_*"]
+
+limits:
+  approval_timeout_s: 300
+  max_result_chars: 20000
